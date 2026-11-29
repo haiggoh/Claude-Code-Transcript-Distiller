@@ -278,9 +278,12 @@ class CompactionV3Tests(unittest.TestCase):
 
     # A tail reference whose identity has a None element is malformed: it must raise, never resolve.
     def test_continuation_mirror_with_missing_identity_raises(self):
+        # The full record plants a descriptor with the SAME None identity: only the insert guard
+        # (str-only identities) keeps the malformed tail mirror from resolving against it.
+        full = [{"value":{"__omitted_binary__":{"sha256_of":None, "sha256":"deadbeef"}}}]
         tail = [{"value":{"__omitted_binary_mirror__":{"sha256_of":None, "sha256":"deadbeef"}}}]
         with self.assertRaisesRegex(RuntimeError, "Cannot materialize continuation binary mirror"):
-            MODULE.materialize_continuation_payloads([], tail)
+            MODULE.materialize_continuation_payloads(full, tail)
 
     def test_continuation_marker_with_missing_identity_raises(self):
         tail = [{"value":{"__duplicate_payload__":{
