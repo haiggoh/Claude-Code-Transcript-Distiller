@@ -12,9 +12,9 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("distiller_picker_ux", ROOT / "cc_transcript.py")
+assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = MODULE
-assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
 class PickerInputTests(unittest.TestCase):
@@ -153,6 +153,9 @@ class PickerActivityTextTests(unittest.TestCase):
 
     def test_unknown_method_is_shown_as_is(self):
         self.assertEqual(MODULE.picker_activity_text("some-new-method"), "some-new-method")
+
+    def test_empty_method_gets_no_marker_text(self):
+        self.assertEqual(MODULE.picker_activity_text(""), "")
 
 if __name__ == "__main__":
     unittest.main()

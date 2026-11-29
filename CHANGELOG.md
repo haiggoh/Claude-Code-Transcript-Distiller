@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.2
+
+Review follow-ups to 0.9.1. No runtime change.
+
+- `PickerActivityTextTests` pins the empty-method case (`""` gets no marker text); a mutant that
+  labels it `unknown` passes the three older tests and fails the new one.
+- The duplicate-payload marker test now says why it plants no full record: `retained` keys come
+  from `enumerate()`'s int line numbers, so no insert can carry a `None` line and there is no
+  guard to pin (unlike the binary-mirror test).
+- `tests/test_compaction_v3.py` and `tests/test_picker_ux.py` are Pyright-clean (4 errors each):
+  the import preamble now asserts `SPEC is not None and SPEC.loader is not None` before first use.
+- README installer links point at v0.9.2.
+
 ## 0.9.1
 
 - `cc_transcript.py` is Pyright-clean (was 7 errors). No runtime behaviour changes; each `None`

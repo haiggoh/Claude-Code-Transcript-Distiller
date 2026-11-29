@@ -164,9 +164,9 @@ cc-transcript --version
 ### Standalone release installer
 
 ```zsh
-curl -fLO https://github.com/haiggoh/Claude-Code-Transcript-Distiller/releases/download/v0.9.1/claude-code-transcript-distiller-installer-v0.9.1.zsh
-zsh -n claude-code-transcript-distiller-installer-v0.9.1.zsh
-zsh claude-code-transcript-distiller-installer-v0.9.1.zsh
+curl -fLO https://github.com/haiggoh/Claude-Code-Transcript-Distiller/releases/download/v0.9.2/claude-code-transcript-distiller-installer-v0.9.2.zsh
+zsh -n claude-code-transcript-distiller-installer-v0.9.2.zsh
+zsh claude-code-transcript-distiller-installer-v0.9.2.zsh
 ```
 
 The installer verifies the release archive, installs source under `~/.local/share/claude-code-transcript-distiller/current`, and creates `~/.local/bin/cc-transcript`. If `~/.local/bin` is not on `PATH`, it prints the line to add to `~/.zshrc`.

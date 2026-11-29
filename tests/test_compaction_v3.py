@@ -4,9 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("compact_session_bundle_v3", ROOT / "cc_transcript.py")
+assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = MODULE
-assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
 class CompactionV3Tests(unittest.TestCase):
@@ -286,6 +286,8 @@ class CompactionV3Tests(unittest.TestCase):
             MODULE.materialize_continuation_payloads(full, tail)
 
     def test_continuation_marker_with_missing_identity_raises(self):
+        # No planted full record: retained keys are built from enumerate()'s int line numbers, so
+        # no insert can ever carry a None line and there is no guard to pin (unlike the mirror).
         tail = [{"value":{"__duplicate_payload__":{
             "first_compact_line":None, "characters":3, "sha256":"deadbeef",
         }}}]
