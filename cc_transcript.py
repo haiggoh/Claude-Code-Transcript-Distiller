@@ -41,7 +41,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
-VERSION = "0.9.0"
+VERSION = "0.9.1"
 EXPORT_REPORT_HEADER = "⚗️ Successfully exported the following artifacts:"
 BUNDLE_FORMAT = 3
 PAYLOAD_INTERN_THRESHOLD = 1_000
@@ -1598,7 +1598,6 @@ def project_format2_body(
 def compare_existing(existing: Sequence[dict[str, Any]], new: Sequence[dict[str, Any]]) -> tuple[str, int]:
     """Classify existing evidence using literal or narrowly versioned checks."""
     old_header = existing[0].get("__compact_session_header__", {}) if existing else {}
-    new_header = new[0].get("__compact_session_header__", {}) if new else {}
     old_format = old_header.get("__bundle_format__") if isinstance(old_header, dict) else None
 
     if old_format == 2 and identities_compatible(existing, new):
@@ -1638,8 +1637,10 @@ def materialize_continuation_payloads(
     full_records: Sequence[dict[str, Any]],
     tail_records: Sequence[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    retained: dict[tuple[int, int, str], str] = {}
-    binary_descriptors: dict[tuple[str, str], dict[str, Any]] = {}
+    # Keys admit None: resolve() looks up identities read from tail markers, and a malformed one
+    # (a None element) must miss and raise below. Inserts stay str-only (guarded in the loops).
+    retained: dict[tuple[int | None, int | None, str | None], str] = {}
+    binary_descriptors: dict[tuple[str | None, str | None], dict[str, Any]] = {}
     for record in full_records:
         for kind, metadata in iter_binary_metadata(record):
             if kind != "descriptor":
@@ -2316,6 +2317,18 @@ def parse_selection(text: str, maximum: int) -> list[int]:
     return selected
 
 
+def picker_activity_text(method: str | None) -> str:
+    """The `<--` marker text for one picker row; empty for an inactive session (method None)."""
+    if method is None:
+        return ""
+    return {
+        "open-file": "writing now",
+        "environment-id": "session ID match",
+        "recent-activity": "recently active",
+        "recent-size-fallback": "recent fallback",
+    }.get(method, method)
+
+
 def picker(output_dir: Path = DEFAULT_OUTPUT_DIR) -> list[Path] | None:
     files = list_sessions()
     if not files:
@@ -2341,12 +2354,7 @@ def picker(output_dir: Path = DEFAULT_OUTPUT_DIR) -> list[Path] | None:
             stat_result = session_path.stat()
             metadata_cache.setdefault(session_path, resolve_picker_metadata(session_path))
             metadata = metadata_cache[session_path]
-            activity_text = {
-                "open-file": "writing now",
-                "environment-id": "session ID match",
-                "recent-activity": "recently active",
-                "recent-size-fallback": "recent fallback",
-            }.get(method, method or "")
+            activity_text = picker_activity_text(method)
             activity_marker = f"  <-- {activity_text}" if activity_text else ""
             size_cache.setdefault(
                 session_path, picker_size_summary(session_path, output_dir)
@@ -2477,14 +2485,12 @@ def verify_binary_policy(records: Sequence[dict[str, Any]]) -> None:
     mirrors: list[tuple[int, tuple[str, str]]] = []
     for line_number, record in enumerate(records[1:], 2):
         for kind, metadata in iter_binary_metadata(record):
-            identity = (
-                metadata.get("sha256_of"),
-                metadata.get("sha256"),
-            )
-            if not all(isinstance(item, str) and item for item in identity):
+            sha256_of, sha256 = metadata.get("sha256_of"), metadata.get("sha256")
+            if not (isinstance(sha256_of, str) and sha256_of and isinstance(sha256, str) and sha256):
                 raise RuntimeError(
                     f"Invalid binary metadata at compact line {line_number}"
                 )
+            identity = (sha256_of, sha256)
             if kind == "descriptor":
                 descriptors.add(identity)
             else:

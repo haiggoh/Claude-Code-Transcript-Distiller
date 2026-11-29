@@ -276,5 +276,29 @@ class CompactionV3Tests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Unresolved binary mirror"):
             MODULE.verify_binary_policy(mirror_records)
 
+    # A tail reference whose identity has a None element is malformed: it must raise, never resolve.
+    def test_continuation_mirror_with_missing_identity_raises(self):
+        tail = [{"value":{"__omitted_binary_mirror__":{"sha256_of":None, "sha256":"deadbeef"}}}]
+        with self.assertRaisesRegex(RuntimeError, "Cannot materialize continuation binary mirror"):
+            MODULE.materialize_continuation_payloads([], tail)
+
+    def test_continuation_marker_with_missing_identity_raises(self):
+        tail = [{"value":{"__duplicate_payload__":{
+            "first_compact_line":None, "characters":3, "sha256":"deadbeef",
+        }}}]
+        with self.assertRaisesRegex(RuntimeError, "Cannot materialize continuation payload reference"):
+            MODULE.materialize_continuation_payloads([], tail)
+
+    def test_binary_policy_rejects_descriptor_with_missing_identity(self):
+        records = [
+            {"__compact_session_header__": {
+                "__bundle_format__":3,
+                "__omission_policy__":{"base64_omitted":True},
+            }},
+            {"value":{"__omitted_binary__":{"sha256_of":"decoded-bytes", "sha256":None}}},
+        ]
+        with self.assertRaisesRegex(RuntimeError, "Invalid binary metadata at compact line 2"):
+            MODULE.verify_binary_policy(records)
+
 if __name__ == "__main__":
     unittest.main()

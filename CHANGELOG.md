@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.1
+
+- `cc_transcript.py` is Pyright-clean (was 7 errors). No runtime behaviour changes; each `None`
+  path the type checker flagged is now pinned by a test:
+  - continuation materialization: a tail mirror or duplicate-payload marker whose identity has a
+    `None` element still raises `Cannot materialize continuation …` (the lookup dicts' declared key
+    types now admit `None`, which is what those lookups really receive);
+  - `verify_binary_policy` narrows the identity with explicit `isinstance` checks, so a
+    descriptor with a missing hash still raises `Invalid binary metadata at compact line N`;
+  - the picker's `<--` activity text moved into `picker_activity_text(method)`: an inactive
+    session (`None`) gets no marker, a known method its label, an unknown one its own name.
+- Removed the unused `new_header` local in `compare_existing`.
+- README installer links point at v0.9.1.
+
 ## 0.9.0
 
 - **Find a session by its window name.** `--find NAME` looks sessions up by their custom title

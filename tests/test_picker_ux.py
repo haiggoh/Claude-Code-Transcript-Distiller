@@ -144,5 +144,15 @@ class ExistingBundlePromptTests(unittest.TestCase):
         with mock.patch("builtins.input", return_value=""):
             self.assertEqual(MODULE.prompt_existing_mode("format2-migration"), "amend")
 
+class PickerActivityTextTests(unittest.TestCase):
+    def test_inactive_session_gets_no_marker_text(self):
+        self.assertEqual(MODULE.picker_activity_text(None), "")
+
+    def test_known_method_is_labelled(self):
+        self.assertEqual(MODULE.picker_activity_text("open-file"), "writing now")
+
+    def test_unknown_method_is_shown_as_is(self):
+        self.assertEqual(MODULE.picker_activity_text("some-new-method"), "some-new-method")
+
 if __name__ == "__main__":
     unittest.main()
