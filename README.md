@@ -157,6 +157,7 @@ On macOS, the strongest active-session detection optionally invokes the system `
 ### Homebrew — recommended
 
 ```zsh
+brew trust --formula haiggoh/tap/claude-code-transcript-distiller   # once: Homebrew 7+ refuses untrusted taps
 brew install haiggoh/tap/claude-code-transcript-distiller
 cc-transcript --version
 ```
