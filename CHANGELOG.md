@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.3
+
+- test: pyright sweep of 8 test files (35 -> 0 errors, test-only)
+  - 7 files: `assert SPEC is not None and SPEC.loader is not None` moved BEFORE
+    `module_from_spec` (test_artifact_ordering, test_branding, test_defects_0_6_2,
+    test_find_by_name, test_migration_v3, test_output_v3, test_session_titles);
+    the old trailing `assert SPEC.loader` line removed.
+  - test_find_by_name.py + test_migration_v3.py: 6 ModuleType attribute writes
+    became `setattr(...)` (pyright rejects direct assignment on ModuleType).
+  - test_portable.py: `re.search(...).group(1)` split out with `assert m is not None`.
+  - No assert removed, no `type: ignore`/`cast`; suite 120 passed, pyright 0 errors.
+    Independent cross-family review (Gemini 3.8 Flash, validator): CLEAN.
+  - VERSION, README installer links and portable/ -> 0.9.3.
+
 ## 0.9.2
 
 Review follow-ups to 0.9.1. No runtime change.

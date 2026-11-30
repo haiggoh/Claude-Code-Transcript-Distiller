@@ -37,8 +37,10 @@ def test_build_json_records_cli_version_mapping():
     deps = d["external_dependencies"]
     assert len(deps) == 1 and deps[0]["name"].startswith("cc_transcript")
     import re
-    cli_ver = re.search(r'^VERSION\s*=\s*"([^"]+)"',
-                        (ROOT / "cc_transcript.py").read_text(), re.M).group(1)
+    m = re.search(r'^VERSION\s*=\s*"([^"]+)"',
+                  (ROOT / "cc_transcript.py").read_text(), re.M)
+    assert m is not None
+    cli_ver = m.group(1)
     plugin_ver = json.loads((NESTED / ".claude-plugin" / "plugin.json").read_text())["version"]
     assert deps[0]["version"] == cli_ver == plugin_ver, (deps[0]["version"], cli_ver, plugin_ver)
     assert deps[0]["surfaces"]["chat"] is False and deps[0]["surfaces"]["code"] is True

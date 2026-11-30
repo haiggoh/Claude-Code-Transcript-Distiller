@@ -31,21 +31,21 @@
     {
       "install": "host-only (Homebrew haiggoh/tap/claude-code-transcript-distiller); plugin version tracks it (both 0.8.4)",
       "name": "cc_transcript.py CLI",
-      "plugin_version": "0.9.2",
+      "plugin_version": "0.9.3",
       "surfaces": {
         "chat": false,
         "code": true,
         "cowork": false
       },
-      "version": "0.9.2"
+      "version": "0.9.3"
     }
   ],
   "files": {
-    ".claude-plugin/plugin.json": "6ca55814cd843c0889f6735faa12f096152dc5dbe97c9464f52179ea0369145a",
+    ".claude-plugin/plugin.json": "052e2d13991fbc4487e19b03f3f2e03783b8bf277a8f07f179958e007f485931",
     "SKILL.md": "6da2ab170da9e320e0f4c21860ceaa02a06e80666e6fda4f3066e677ef0dc0c2"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "28e46dd5b21565183627883f73db57119b023cf4",
+  "source_commit": "9654ec9181c5a2b2ddd6b02f211fef7021f5142d",
   "source_repo": "haiggoh/Claude-Code-Transcript-Distiller",
   "transform_version": "1"
 }

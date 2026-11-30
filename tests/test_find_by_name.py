@@ -21,9 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("cc_transcript_find", ROOT / "cc_transcript.py")
+assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = MODULE
-assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
 EXACT = "📡 Z.ai GLM 5.3 Flash · 55"
@@ -136,12 +136,15 @@ class FindByNameTests(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         old = (sys.argv, MODULE.CLAUDE_PROJECTS_DIR, MODULE.CLAUDE_SESSIONS_DIR)
         sys.argv = ["cc_transcript.py", *argv]
-        MODULE.CLAUDE_PROJECTS_DIR, MODULE.CLAUDE_SESSIONS_DIR = self.projects, self.sessions
+        setattr(MODULE, "CLAUDE_PROJECTS_DIR", self.projects)
+        setattr(MODULE, "CLAUDE_SESSIONS_DIR", self.sessions)
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 code = MODULE.main()
         finally:
-            sys.argv, MODULE.CLAUDE_PROJECTS_DIR, MODULE.CLAUDE_SESSIONS_DIR = old
+            sys.argv = old[0]
+            setattr(MODULE, "CLAUDE_PROJECTS_DIR", old[1])
+            setattr(MODULE, "CLAUDE_SESSIONS_DIR", old[2])
         return code, out.getvalue(), err.getvalue()
 
     def test_find_prints_match_and_forks_without_writing(self):

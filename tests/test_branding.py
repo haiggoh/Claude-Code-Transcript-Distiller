@@ -11,9 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("cc_transcript_branding", ROOT / "cc_transcript.py")  # noqa: E402
+assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)  # noqa: E402
 sys.modules[SPEC.name] = MODULE  # noqa: E402
-assert SPEC.loader is not None  # noqa: E402
 SPEC.loader.exec_module(MODULE)
 
 

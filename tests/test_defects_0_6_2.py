@@ -15,9 +15,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("compact_session_bundle_defects_062", ROOT / "cc_transcript.py")
+assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = MODULE
-assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
 

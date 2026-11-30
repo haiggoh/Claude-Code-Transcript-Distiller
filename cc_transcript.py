@@ -41,7 +41,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
-VERSION = "0.9.2"
+VERSION = "0.9.3"
 EXPORT_REPORT_HEADER = "⚗️ Successfully exported the following artifacts:"
 BUNDLE_FORMAT = 3
 PAYLOAD_INTERN_THRESHOLD = 1_000

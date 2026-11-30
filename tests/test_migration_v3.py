@@ -11,9 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("compact_session_bundle_migration_v3", ROOT / "cc_transcript.py")
+assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = MODULE
-assert SPEC.loader is not None
 SPEC.loader.exec_module(MODULE)
 
 class MigrationV3Tests(unittest.TestCase):
@@ -245,11 +245,11 @@ class MigrationV3Tests(unittest.TestCase):
             calls.append(verify_args)
             return original_verify(*verify_args, **verify_kwargs)
 
-        MODULE.verify = tracked_verify
+        setattr(MODULE, "verify", tracked_verify)
         try:
             MODULE.export_session(args, source, False)
         finally:
-            MODULE.verify = original_verify
+            setattr(MODULE, "verify", original_verify)
 
         self.assertEqual(len(calls), 2)
         self.assertFalse((output / "session.compact_index.md").exists())
