@@ -157,6 +157,7 @@ On macOS, the strongest active-session detection optionally invokes the system `
 ### Homebrew — recommended
 
 ```zsh
+brew trust --formula haiggoh/tap/claude-code-transcript-distiller   # once: Homebrew 7+ refuses untrusted taps
 brew install haiggoh/tap/claude-code-transcript-distiller
 cc-transcript --version
 ```
@@ -661,6 +662,21 @@ Do not attach raw transcripts containing secrets, proprietary source code, custo
 ## Current development
 
 Version 0.8.3 ships the Claude Code companion skill added in 0.8.2 — whose release archive did not contain it in `skills/cc-transcript/`, which invokes the installed `cc-transcript` CLI rather than bundling a second implementation of it. Compact bundle format 3 is unchanged from 0.8.1, which fixed an ordering defect between cross-record payload interning and same-record result-mirror deduplication.
+
+## Requirements and floor
+
+Base floor = an untouched Mac: `/bin/sh`, `/bin/bash` 3.2, **no** Command Line Tools
+(`/usr/bin/python3` is then only Apple's installer shim), no Homebrew. This plugin has
+**no executable door** — no hooks, no `bin/`: its only surface is the `cc-transcript`
+skill, which invokes the separately installed `cc-transcript` CLI. At the base floor that
+CLI is absent and the skill is guidance-only there: it says so and never fakes a distill.
+
+| surface | base-floor verdict | root-free route |
+|---|---|---|
+| `cc-transcript` skill (invokes the installed `cc-transcript` CLI) | REASON — guidance-only, never fakes | `brew install haiggoh/tap/claude-code-transcript-distiller` (user-level Homebrew, no admin on Apple Silicon) or the standalone release installer; from a repo checkout `python3 cc_transcript.py` once a Python ≥ 3.9 exists |
+
+No `python_floor`/`shell_floor` is declared: with no door there is no floor gate to run
+(Task 7 no-door decision, floor-rollout plan 2026-12-12).
 
 ## License
 
